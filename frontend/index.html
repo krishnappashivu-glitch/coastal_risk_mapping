@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AI-Based Coastal Risk Mapping | Home</title>
+
+  <!-- Bootstrap -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <!-- Font Awesome -->
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    rel="stylesheet"
+  >
+
+  <!-- Project CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <!-- ================= SIDEBAR ================= -->
+  <nav id="sidebar">
+
+    <div class="sidebar-header">
+      <i class="fa-solid fa-water brand-icon"></i>
+
+      <span class="brand-text">
+        COASTAL AI<br>
+        <small style="color:#00f5d4;font-size:0.7rem;">
+          RISK GIS SYSTEM
+        </small>
+      </span>
+    </div>
+
+    <ul class="sidebar-nav">
+
+      <li>
+        <a href="index.html" class="active">
+          <i class="fa-solid fa-house"></i>
+          <span class="nav-text">Home & About</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="dashboard.html">
+          <i class="fa-solid fa-chart-line"></i>
+          <span class="nav-text">Risk Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="map.html">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span class="nav-text">Coastal Risk Map</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="analysis.html">
+          <i class="fa-solid fa-brain"></i>
+          <span class="nav-text">AI Risk Analysis</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="admin.html">
+          <i class="fa-solid fa-sliders"></i>
+          <span class="nav-text">Admin & History</span>
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div id="content">
+
+    <!-- Academic disclaimer -->
+    <div class="disclaimer-banner">
+
+      <i class="fa-solid fa-triangle-exclamation me-1"></i>
+
+      <strong>Academic Prototype Notice:</strong>
+
+      All risk scores and maps represent simulated AI outputs
+      for educational demonstration—not official disaster warnings.
+
+    </div>
+
+
+    <!-- ================= TOP BAR ================= -->
+    <div class="topbar">
+
+      <button
+        id="sidebarToggle"
+        class="btn btn-outline-info btn-sm"
+        type="button"
+      >
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <span class="fw-semibold text-info">
+        AI-BASED COASTAL RISK MAPPING
+      </span>
+
+      <a
+        href="analysis.html"
+        class="btn btn-cyan btn-sm"
+      >
+        <i class="fa-solid fa-brain me-1"></i>
+        Launch AI Predictor
+      </a>
+
+    </div>
+
+
+    <!-- ================= PAGE CONTENT ================= -->
+    <div class="container-fluid p-4">
+
+
+      <!-- ================= HERO ================= -->
+      <div class="hero-banner mb-4">
+
+        <div class="row align-items-center">
+
+          <div class="col-lg-8">
+
+            <span class="badge bg-info text-dark mb-2 px-3 py-1 fw-bold">
+              MACHINE LEARNING + GEOSPATIAL GIS
+            </span>
+
+            <h1 class="display-5 fw-bold text-white mb-3">
+              AI-Based Coastal Vulnerability & Erosion Mapping
+            </h1>
+
+            <p class="lead text-light mb-4">
+              An intelligent decision-support platform combining
+              Random Forest classification, environmental parameters,
+              and interactive Leaflet GIS mapping to evaluate flooding,
+              shoreline erosion, and sea-level rise along the Indian coastline.
+            </p>
+
+
+            <!-- Main actions -->
+            <div class="d-flex flex-wrap gap-3">
+
+              <a
+                href="dashboard.html"
+                class="btn btn-cyan btn-lg"
+              >
+                <i class="fa-solid fa-chart-pie me-2"></i>
+                Explore Dashboard
+              </a>
+
+              <a
+                href="map.html"
+                class="btn btn-outline-light btn-lg"
+              >
+                <i class="fa-solid fa-earth-asia me-2"></i>
+                Open Interactive Map
+              </a>
+
+            </div>
+
+          </div>
+
+
+          <!-- Hero icon -->
+          <div class="col-lg-4 text-center mt-4 mt-lg-0">
+
+            <i
+              class="fa-solid fa-satellite-dish"
+              style="font-size: 8rem; color: rgba(0, 245, 212, 0.85);"
+            ></i>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================= FEATURES ================= -->
+      <div class="row g-4 mb-4">
+
+
+        <!-- AI Engine -->
+        <div class="col-md-4">
+
+          <div class="gis-card h-100">
+
+            <i class="fa-solid fa-robot text-info fs-2 mb-3"></i>
+
+            <h5 class="text-white fw-bold">
+              Random Forest AI Engine
+            </h5>
+
+            <p class="text-muted small mb-0">
+
+              Evaluates 7 environmental parameters:
+
+              elevation, shoreline distance, rainfall,
+              sea-level change, erosion rate, population density,
+              and historical flooding.
+
+              The Random Forest model classifies coastal zones
+              into Low, Medium, and High risk levels.
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- GIS -->
+        <div class="col-md-4">
+
+          <div class="gis-card h-100">
+
+            <i class="fa-solid fa-layer-group text-info fs-2 mb-3"></i>
+
+            <h5 class="text-white fw-bold">
+              Interactive GIS & Heatmap
+            </h5>
+
+            <p class="text-muted small mb-0">
+
+              Visualizes coastal risk locations using
+              interactive Leaflet maps, risk markers,
+              heatmap visualization, and geographical filtering.
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- Reports -->
+        <div class="col-md-4">
+
+          <div class="gis-card h-100">
+
+            <i class="fa-solid fa-file-pdf text-info fs-2 mb-3"></i>
+
+            <h5 class="text-white fw-bold">
+              Automated PDF Risk Reports
+            </h5>
+
+            <p class="text-muted small mb-0">
+
+              Generates technical risk reports containing
+              environmental inputs, AI risk classification,
+              probability, risk factors, recommendations,
+              and geographical coordinates.
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================= ABOUT PROJECT ================= -->
+      <div class="gis-card">
+
+        <h4 class="text-white fw-bold mb-3">
+
+          <i class="fa-solid fa-circle-info text-info me-2"></i>
+
+          About This Project
+
+        </h4>
+
+
+        <div class="row g-4">
+
+
+          <!-- Problem -->
+          <div class="col-md-6">
+
+            <h6 class="text-info">
+              Problem Statement
+            </h6>
+
+            <p class="text-muted small">
+
+              Coastal regions are exposed to multiple environmental
+              hazards such as flooding, shoreline erosion,
+              heavy rainfall, and sea-level change.
+
+              Traditional static hazard maps may not provide
+              dynamic multi-parameter assessment.
+
+              This academic project demonstrates how supervised
+              Machine Learning can be integrated with Web GIS
+              to classify coastal vulnerability.
+
+            </p>
+
+          </div>
+
+
+          <!-- Architecture -->
+          <div class="col-md-6">
+
+            <h6 class="text-info">
+              System Architecture
+            </h6>
+
+            <ul class="text-muted small mb-0">
+
+              <li>
+                <strong>Frontend:</strong>
+                HTML5, CSS3, Bootstrap 5,
+                Leaflet.js, Leaflet.heat,
+                Chart.js and jsPDF
+              </li>
+
+              <li>
+                <strong>Backend:</strong>
+                Python Flask REST API
+                with SQLite storage
+              </li>
+
+              <li>
+                <strong>AI/ML:</strong>
+                Scikit-Learn Random Forest
+                classification model
+              </li>
+
+              <li>
+                <strong>Database:</strong>
+                SQLite
+                for locations and prediction history
+              </li>
+
+            </ul>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================= FOOTER ================= -->
+      <div class="text-center text-muted small mt-4 mb-2">
+
+        AI-Based Coastal Risk Mapping |
+        Academic Project |
+        B.E. Artificial Intelligence & Data Science
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= SCRIPTS ================= -->
+
+<!-- Bootstrap JS -->
+<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- Project JavaScript -->
+<script src="js/app.js"></script>
+
+</body>
+</html>

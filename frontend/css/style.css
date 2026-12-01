@@ -1,0 +1,627 @@
+:root {
+  color-scheme: light;
+  --page-bg: #f2f6fa;
+  --surface: #ffffff;
+  --surface-soft: #f7fafc;
+  --sidebar-bg: #10263d;
+  --sidebar-hover: #193a58;
+  --primary: #087e9b;
+  --primary-strong: #066783;
+  --primary-soft: #e4f5f8;
+  --text-primary: #172b40;
+  --text-secondary: #53677c;
+  --text-subtle: #718398;
+  --border: #dce5ed;
+  --shadow: 0 8px 24px rgba(25, 48, 70, 0.07);
+  --risk-high: #c93843;
+  --risk-medium: #a86705;
+  --risk-low: #16805d;
+  --ocean-gradient: linear-gradient(120deg, #102d49 0%, #145879 58%, #087e9b 100%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--page-bg);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.55;
+}
+
+.wrapper {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+#sidebar {
+  z-index: 1000;
+  display: flex;
+  flex: 0 0 258px;
+  flex-direction: column;
+  width: 258px;
+  min-height: 100vh;
+  background: var(--sidebar-bg);
+  box-shadow: 4px 0 18px rgba(9, 28, 46, 0.08);
+  transition: width 0.2s ease, flex-basis 0.2s ease, transform 0.2s ease;
+}
+
+#sidebar.collapsed {
+  flex-basis: 76px;
+  width: 76px;
+}
+
+#sidebar.collapsed .nav-text,
+#sidebar.collapsed .brand-text,
+#sidebar.collapsed .sidebar-footer-text {
+  display: none;
+}
+
+.sidebar-header {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  gap: 13px;
+  padding: 20px 22px;
+  border-bottom: 1px solid rgba(226, 239, 249, 0.12);
+}
+
+.brand-icon {
+  flex: 0 0 auto;
+  color: #4bd0d6;
+  font-size: 1.65rem;
+}
+
+.brand-text {
+  color: #f6fbff;
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: 0.045em;
+  line-height: 1.3;
+}
+
+.sidebar-nav {
+  flex: 1;
+  margin: 0;
+  padding: 18px 12px;
+  list-style: none;
+}
+
+.sidebar-nav li {
+  margin: 3px 0;
+}
+
+.sidebar-nav a {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 14px;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  color: #c5d4e2;
+  font-size: 0.93rem;
+  font-weight: 550;
+  text-decoration: none;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav a.active {
+  border-left-color: #50d0d7;
+  background: var(--sidebar-hover);
+  color: #ffffff;
+}
+
+.sidebar-nav i {
+  width: 22px;
+  flex: 0 0 22px;
+  color: #78cbd4;
+  font-size: 1rem;
+  text-align: center;
+}
+
+#content {
+  display: flex;
+  width: calc(100% - 258px);
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  background: var(--page-bg);
+}
+
+.topbar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 8px rgba(25, 48, 70, 0.035);
+}
+
+.topbar > span {
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+}
+
+.container-fluid {
+  min-width: 0;
+}
+
+.gis-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.gis-card h1,
+.gis-card h2,
+.gis-card h3,
+.gis-card h4,
+.gis-card h5,
+.gis-card h6 {
+  color: var(--text-primary);
+}
+
+.gis-card .text-white,
+.gis-card .text-light,
+#locationDetailsCard .text-white,
+#locationDetailsCard .text-light {
+  color: var(--text-primary) !important;
+}
+
+.gis-card .text-info,
+#content .topbar .text-info {
+  color: var(--primary-strong) !important;
+}
+
+.gis-card .text-muted,
+.gis-card .text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+.stat-value {
+  color: var(--text-primary);
+  font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.stat-label {
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.badge-high,
+.badge-medium,
+.badge-low {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.badge-high {
+  background: #fff0f1;
+  color: #a92532;
+}
+
+.badge-medium {
+  background: #fff6e7;
+  color: #855000;
+}
+
+.badge-low {
+  background: #e9f7f1;
+  color: #116744;
+}
+
+.btn-cyan {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--primary-strong);
+  border-radius: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 650;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.btn-cyan:hover,
+.btn-cyan:focus-visible {
+  border-color: #05576d;
+  background: #066783;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(8, 126, 155, 0.2);
+  transform: translateY(-1px);
+}
+
+.btn-outline-info {
+  border-color: #328da0;
+  color: #08677a;
+}
+
+.btn-outline-info:hover,
+.btn-outline-info:focus-visible {
+  border-color: #08677a;
+  background: #08677a;
+  color: #ffffff;
+}
+
+.btn-outline-warning {
+  border-color: #b9780c;
+  color: #835207;
+}
+
+.btn-outline-warning:hover,
+.btn-outline-warning:focus-visible {
+  border-color: #835207;
+  background: #835207;
+  color: #ffffff;
+}
+
+.btn-outline-success {
+  border-color: #18805e;
+  color: #126648;
+}
+
+.btn-outline-success:hover,
+.btn-outline-success:focus-visible {
+  border-color: #126648;
+  background: #126648;
+  color: #ffffff;
+}
+
+.form-label {
+  margin-bottom: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.form-control,
+.form-select {
+  min-height: 42px;
+  border: 1px solid #cbd7e2;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+}
+
+.form-control::placeholder {
+  color: #75869a;
+  opacity: 1;
+}
+
+.form-select option {
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #278da2;
+  background-color: #ffffff;
+  color: var(--text-primary);
+  box-shadow: 0 0 0 0.2rem rgba(8, 126, 155, 0.15);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background: #edf2f6;
+  color: #66798d;
+}
+
+.table-dark-gis {
+  --bs-table-color: var(--text-primary);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: #e1e8ef;
+  --bs-table-striped-color: var(--text-primary);
+  --bs-table-hover-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.table-dark-gis th {
+  background: #f3f7fa;
+  color: #40566c;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table-dark-gis td {
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.table-dark-gis .text-white,
+.table-dark-gis .text-light {
+  color: var(--text-primary) !important;
+}
+
+.table-dark-gis .text-muted {
+  color: var(--text-secondary) !important;
+}
+
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(28px, 5vw, 52px) clamp(24px, 4vw, 40px);
+  border: 1px solid rgba(8, 126, 155, 0.22);
+  border-radius: 16px;
+  background: var(--ocean-gradient);
+  box-shadow: var(--shadow);
+}
+
+.hero-banner,
+.hero-banner h1,
+.hero-banner h2,
+.hero-banner h3,
+.hero-banner p,
+.hero-banner .text-white,
+.hero-banner .text-muted {
+  color: #f7fbff;
+}
+
+.hero-banner .text-info {
+  color: #75e2e5 !important;
+}
+
+.disclaimer-banner {
+  display: none;
+}
+
+.page-context {
+  padding: 10px 28px;
+  border-bottom: 1px solid var(--border);
+  background: #e9f3f8;
+  color: #38546c;
+  font-size: 0.85rem;
+}
+
+.risk-summary {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.recommendation-panel {
+  border-left: 3px solid var(--primary);
+  background: var(--primary-soft);
+}
+
+#coastalMap {
+  z-index: 1;
+  width: 100%;
+  height: min(66vh, 600px);
+  min-height: 380px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #e8eef2;
+}
+
+.leaflet-container {
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.leaflet-popup-content-wrapper {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(18, 39, 59, 0.18);
+}
+
+.leaflet-popup-content {
+  margin: 13px 15px;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.map-popup-title {
+  margin-bottom: 2px;
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  font-weight: 750;
+}
+
+.map-popup-meta {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.map-popup-risk {
+  display: inline-block;
+  margin: 7px 0 5px;
+  font-size: 0.83rem;
+  font-weight: 750;
+}
+
+.map-popup-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 12px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.map-popup-grid strong {
+  color: var(--text-primary);
+  font-weight: 650;
+  text-align: right;
+}
+
+#locationDetailsCard {
+  color: var(--text-primary);
+}
+
+#locationDetailsCard .list-group-item {
+  border-color: #e4ebf1;
+  color: var(--text-secondary);
+}
+
+#locationDetailsCard .list-group-item strong {
+  color: var(--text-primary);
+}
+
+.disclaimer-banner,
+.page-context,
+.gis-card,
+.topbar,
+.hero-banner {
+  overflow-wrap: anywhere;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(8, 126, 155, 0.42);
+  outline-offset: 2px;
+}
+
+@media (max-width: 991.98px) {
+  #sidebar {
+    flex-basis: 230px;
+    width: 230px;
+  }
+
+  #content {
+    width: calc(100% - 230px);
+  }
+
+  #coastalMap {
+    height: 480px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  #sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(280px, 84vw);
+    min-height: 100dvh;
+    transform: translateX(-102%);
+  }
+
+  #sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  #sidebar.collapsed {
+    flex-basis: min(280px, 84vw);
+    width: min(280px, 84vw);
+  }
+
+  #sidebar.mobile-open .nav-text,
+  #sidebar.mobile-open .brand-text {
+    display: initial;
+  }
+
+  #content {
+    width: 100%;
+  }
+
+  .topbar {
+    min-height: 62px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+
+  .topbar > span {
+    flex: 1 1 170px;
+    font-size: 0.76rem;
+  }
+
+  .topbar .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .container-fluid.p-4 {
+    padding: 16px !important;
+  }
+
+  .gis-card {
+    padding: 17px;
+  }
+
+  #coastalMap {
+    height: 55vh;
+    min-height: 330px;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .topbar {
+    gap: 9px;
+  }
+
+  .topbar > span {
+    flex-basis: calc(100% - 54px);
+    order: 2;
+  }
+
+  .topbar #sidebarToggle {
+    order: 1;
+  }
+
+  .topbar > a,
+  .topbar > button:not(#sidebarToggle) {
+    order: 3;
+  }
+
+  .gis-card {
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  #coastalMap {
+    min-height: 300px;
+  }
+}

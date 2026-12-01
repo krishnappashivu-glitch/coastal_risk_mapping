@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AI Risk Analysis & Reports | AI Coastal Risk Mapping</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <!-- ================= SIDEBAR ================= -->
+
+  <nav id="sidebar">
+
+    <div class="sidebar-header">
+      <i class="fa-solid fa-water brand-icon"></i>
+
+      <span class="brand-text">
+        COASTAL AI<br>
+        <small style="color:#00f5d4;font-size:0.7rem;">
+          RISK GIS SYSTEM
+        </small>
+      </span>
+    </div>
+
+    <ul class="sidebar-nav">
+
+      <li>
+        <a href="index.html">
+          <i class="fa-solid fa-house"></i>
+          <span class="nav-text">Home & About</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="dashboard.html">
+          <i class="fa-solid fa-chart-line"></i>
+          <span class="nav-text">Risk Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="map.html">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span class="nav-text">Coastal Risk Map</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="analysis.html" class="active">
+          <i class="fa-solid fa-brain"></i>
+          <span class="nav-text">AI Risk Analysis</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="admin.html">
+          <i class="fa-solid fa-sliders"></i>
+          <span class="nav-text">Admin & History</span>
+        </a>
+      </li>
+
+    </ul>
+
+  </nav>
+
+
+  <!-- ================= MAIN CONTENT ================= -->
+
+  <div id="content">
+
+    <!-- Disclaimer -->
+
+    <div class="disclaimer-banner">
+      <i class="fa-solid fa-triangle-exclamation me-1"></i>
+      Simulated Random Forest ML Output —
+      For Academic Research & Demonstration Only.
+    </div>
+
+
+    <!-- ================= TOPBAR ================= -->
+
+    <div class="topbar">
+
+      <button
+        id="sidebarToggle"
+        class="btn btn-outline-info btn-sm"
+      >
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <span class="fw-semibold text-info">
+        AI COASTAL RISK PREDICTION & PDF REPORT ENGINE
+      </span>
+
+      <button
+        id="downloadPdfBtn"
+        class="btn btn-outline-success btn-sm"
+        disabled
+      >
+        <i class="fa-solid fa-file-pdf me-1"></i>
+        Download PDF Report
+      </button>
+
+    </div>
+
+
+    <!-- ================= PAGE BODY ================= -->
+
+    <div class="container-fluid p-4">
+
+      <div class="row g-4">
+
+
+        <!-- =====================================================
+             LEFT SIDE — INPUT PARAMETERS
+        ====================================================== -->
+
+        <div class="col-lg-5">
+
+          <div class="gis-card">
+
+            <h5 class="text-white fw-bold mb-3">
+              <i class="fa-solid fa-sliders text-info me-2"></i>
+              Environmental Parameters
+            </h5>
+
+
+            <!-- PRESET LOCATION -->
+
+            <div class="mb-3">
+
+              <label class="form-label">
+                Auto-Fill from Monitored Coastal Location
+              </label>
+
+              <select
+                id="presetSelect"
+                class="form-select"
+              >
+
+                <option value="">
+                  -- Custom Manual Input --
+                </option>
+
+              </select>
+
+            </div>
+
+
+            <!-- ================= FORM ================= -->
+
+            <form id="predictionForm">
+
+              <!-- LOCATION -->
+
+              <div class="row g-2 mb-2">
+
+                <div class="col-7">
+
+                  <label class="form-label">
+                    Location Name
+                  </label>
+
+                  <input
+                    type="text"
+                    id="locName"
+                    class="form-control"
+                    value="Mangaluru Coast"
+                    required
+                  >
+
+                </div>
+
+
+                <div class="col-5">
+
+                  <label class="form-label">
+                    Coastal State
+                  </label>
+
+                  <select
+                    id="locState"
+                    class="form-select"
+                  >
+
+                    <option>Karnataka</option>
+                    <option>Kerala</option>
+                    <option>Tamil Nadu</option>
+                    <option>Goa</option>
+                    <option>Maharashtra</option>
+                    <option>Andhra Pradesh</option>
+
+                  </select>
+
+                </div>
+
+              </div>
+
+
+              <!-- ELEVATION + DISTANCE -->
+
+              <div class="row g-2 mb-2">
+
+                <div class="col-6">
+
+                  <label class="form-label">
+                    Elevation (m above MSL)
+                  </label>
+
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="100"
+                    id="elevation"
+                    class="form-control"
+                    value="4.2"
+                    required
+                  >
+
+                </div>
+
+
+                <div class="col-6">
+
+                  <label class="form-label">
+                    Shoreline Distance (km)
+                  </label>
+
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    max="50"
+                    id="distance_km"
+                    class="form-control"
+                    value="0.8"
+                    required
+                  >
+
+                </div>
+
+              </div>
+
+
+              <!-- RAINFALL + SEA LEVEL -->
+
+              <div class="row g-2 mb-2">
+
+                <div class="col-6">
+
+                  <label class="form-label">
+                    Annual Rainfall (mm/yr)
+                  </label>
+
+                  <input
+                    type="number"
+                    step="1"
+                    min="200"
+                    max="6000"
+                    id="rainfall_mm"
+                    class="form-control"
+                    value="3450"
+                    required
+                  >
+
+                </div>
+
+
+                <div class="col-6">
+
+                  <label class="form-label">
+                    Sea-Level Rise (mm/yr)
+                  </label>
+
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.5"
+                    max="15"
+                    id="sea_level_rise"
+                    class="form-control"
+                    value="3.8"
+                    required
+                  >
+
+                </div>
+
+              </div>
+
+
+              <!-- EROSION + POPULATION + FLOOD -->
+
+              <div class="row g-2 mb-3">
+
+                <div class="col-4">
+
+                  <label class="form-label">
+                    Erosion (m/yr)
+                  </label>
+
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="20"
+                    id="erosion_rate"
+                    class="form-control"
+                    value="3.4"
+                    required
+                  >
+
+                </div>
+
+
+                <div class="col-4">
+
+                  <label class="form-label">
+                    Pop. Density
+                  </label>
+
+                  <input
+                    type="number"
+                    min="50"
+                    max="30000"
+                    id="pop_density"
+                    class="form-control"
+                    value="4200"
+                    required
+                  >
+
+                </div>
+
+
+                <div class="col-4">
+
+                  <label class="form-label">
+                    Flood Frequency (events/year)
+                  </label>
+
+                  <input
+                    type="number"
+                    min="0"
+                    max="30"
+                    step="0.1"
+                    id="flood_freq"
+                    class="form-control"
+                    value="7"
+                    required
+                  >
+
+                </div>
+
+              </div>
+
+
+              <!-- PREDICT BUTTON -->
+
+              <button
+                type="submit"
+                class="btn btn-cyan w-100 py-2"
+                id="predictBtn"
+              >
+
+                <i class="fa-solid fa-microchip me-2"></i>
+
+                Run AI Risk Prediction
+
+              </button>
+
+            </form>
+
+          </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             RIGHT SIDE — RESULTS
+        ====================================================== -->
+
+        <div class="col-lg-7">
+
+          <div
+            class="gis-card h-100"
+            id="resultContainer"
+          >
+
+            <div
+              class="d-flex justify-content-between align-items-center mb-3"
+            >
+
+              <h5 class="text-white fw-bold mb-0">
+
+                <i class="fa-solid fa-shield-halved text-info me-2"></i>
+
+                AI Assessment Output
+
+              </h5>
+
+              <span
+                id="resultTimestamp"
+                class="text-muted small"
+              ></span>
+
+            </div>
+
+
+            <!-- ================= PLACEHOLDER ================= -->
+
+            <div
+              id="placeholderState"
+              class="text-center py-5"
+            >
+
+              <i class="fa-solid fa-wave-square fs-1 text-info mb-3"></i>
+
+              <h6 class="text-white">
+                Ready for Environmental Analysis
+              </h6>
+
+              <p class="text-muted small">
+
+                Adjust the parameters on the left and click
+                <strong>Run AI Risk Prediction</strong>
+                to execute the Random Forest model.
+
+              </p>
+
+            </div>
+
+
+            <!-- ================= PREDICTION OUTPUT ================= -->
+
+            <div
+              id="predictionOutput"
+              class="d-none"
+            >
+
+
+              <!-- RISK LEVEL + CONFIDENCE -->
+
+              <div
+                class="risk-summary p-3 rounded mb-3 d-flex justify-content-between align-items-center"
+              >
+
+                <div>
+
+                  <div class="text-muted small">
+                    PREDICTED VULNERABILITY CLASS
+                  </div>
+
+                  <h3
+                    class="fw-bold mb-0 mt-1"
+                    id="predClassText"
+                  >
+                    --
+                  </h3>
+
+                </div>
+
+
+                <div class="text-end">
+
+                  <div class="text-muted small">
+                    MODEL CONFIDENCE
+                  </div>
+
+                  <h3
+                    class="fw-bold text-info mb-0 mt-1"
+                    id="predProbText"
+                  >
+                    --%
+                  </h3>
+
+                </div>
+
+              </div>
+
+
+              <!-- ================= CHART + FACTORS ================= -->
+
+              <div class="row g-3 mb-3">
+
+
+                <!-- PROBABILITY CHART -->
+
+                <div class="col-md-6">
+
+                  <h6 class="text-info small fw-bold text-uppercase">
+                    Probability Breakdown
+                  </h6>
+
+                  <canvas
+                    id="probChart"
+                    height="170"
+                  ></canvas>
+
+                </div>
+
+
+                <!-- RISK FACTORS -->
+
+                <div class="col-md-6">
+
+                  <h6 class="text-info small fw-bold text-uppercase">
+                    Contributing Risk Factors
+                  </h6>
+
+                  <ul
+                    id="factorsList"
+                    class="small text-light ps-3 mb-0"
+                  ></ul>
+
+                </div>
+
+              </div>
+
+
+              <!-- ================= RECOMMENDATIONS ================= -->
+
+              <div
+                class="recommendation-panel p-3 rounded"
+              >
+
+                <h6 class="text-white fw-bold small mb-2">
+
+                  <i class="fa-solid fa-list-check text-info me-2"></i>
+
+                  Recommended Mitigation Actions
+
+                </h6>
+
+                <ul
+                  id="recommendationsList"
+                  class="small text-muted ps-3 mb-0"
+                ></ul>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ==========================================================
+     JAVASCRIPT LIBRARIES
+=========================================================== -->
+
+<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script
+  src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js">
+</script>
+
+<script
+  src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+</script>
+
+<script src="js/app.js"></script>
+
+
+<!-- ==========================================================
+     PAGE LOGIC
+=========================================================== -->
+
+<script>
+
+let presetLocations = [];
+let latestReportData = null;
+let probChartInstance = null;
+
+
+/* =========================================================
+   FILL FORM FROM LOCATION
+========================================================= */
+
+function fillFormWithLocation(loc) {
+
+  document.getElementById("locName").value =
+    loc.name ?? "";
+
+  document.getElementById("locState").value =
+    loc.state ?? "Karnataka";
+
+  document.getElementById("elevation").value =
+    loc.elevation ?? "";
+
+  document.getElementById("distance_km").value =
+    loc.distance_km ?? "";
+
+  document.getElementById("rainfall_mm").value =
+    loc.rainfall_mm ?? "";
+
+  document.getElementById("sea_level_rise").value =
+    loc.sea_level_rise ?? "";
+
+  document.getElementById("erosion_rate").value =
+    loc.erosion_rate ?? "";
+
+  document.getElementById("pop_density").value =
+    loc.pop_density ?? "";
+
+  document.getElementById("flood_freq").value =
+    loc.flood_freq ?? "";
+
+}
+
+
+/* =========================================================
+   PAGE INITIALIZATION
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+  const select =
+    document.getElementById("presetSelect");
+
+
+  /* =======================================================
+     LOAD MONITORED LOCATIONS
+  ======================================================= */
+
+  try {
+
+    presetLocations =
+      await getLocations();
+
+    /*
+      Backend normally returns an array.
+      This also supports:
+      { locations: [...] }
+    */
+
+    if (!Array.isArray(presetLocations)) {
+
+      presetLocations =
+        presetLocations.locations || [];
+
+    }
+
+
+    presetLocations.forEach((loc, idx) => {
+
+      const opt =
+        document.createElement("option");
+
+      opt.value = idx;
+
+      opt.textContent =
+        `${loc.name} (${loc.state})`;
+
+      select.appendChild(opt);
+
+    });
+
+  }
+
+  catch (error) {
+
+    console.error(
+      "Unable to load monitored locations:",
+      error
+    );
+
+  }
+
+
+  /* =======================================================
+     URL LOCATION PARAMETER
+  ======================================================= */
+
+  const urlParams =
+    new URLSearchParams(
+      window.location.search
+    );
+
+  const queryLoc =
+    urlParams.get("loc");
+
+
+  if (queryLoc) {
+
+    const found =
+      presetLocations.find(
+        location =>
+          location.name === queryLoc
+      );
+
+    if (found) {
+
+      fillFormWithLocation(found);
+
+    }
+
+  }
+
+
+  /* =======================================================
+     PRESET LOCATION CHANGE
+  ======================================================= */
+
+  select.addEventListener(
+    "change",
+    (event) => {
+
+      const index =
+        event.target.value;
+
+      if (index !== "") {
+
+        const selectedLocation =
+          presetLocations[index];
+
+        if (selectedLocation) {
+
+          fillFormWithLocation(
+            selectedLocation
+          );
+
+        }
+
+      }
+
+    }
+  );
+
+
+  /* =======================================================
+     PREDICTION FORM
+  ======================================================= */
+
+  document
+    .getElementById("predictionForm")
+    .addEventListener(
+      "submit",
+      async (event) => {
+
+        event.preventDefault();
+
+
+        const predictBtn =
+          document.getElementById(
+            "predictBtn"
+          );
+
+
+        /* Disable button */
+
+        predictBtn.disabled = true;
+
+        predictBtn.innerHTML = `
+          <i class="fa-solid fa-spinner fa-spin me-2"></i>
+          Running AI Prediction...
+        `;
+
+
+        /* ==================================================
+           COLLECT INPUTS
+        ================================================== */
+
+        const payload = {
+
+          location_name:
+            document
+              .getElementById("locName")
+              .value
+              .trim(),
+
+          state:
+            document
+              .getElementById("locState")
+              .value,
+
+          elevation:
+            parseFloat(
+              document
+                .getElementById("elevation")
+                .value
+            ),
+
+          distance_km:
+            parseFloat(
+              document
+                .getElementById("distance_km")
+                .value
+            ),
+
+          rainfall_mm:
+            parseFloat(
+              document
+                .getElementById("rainfall_mm")
+                .value
+            ),
+
+          sea_level_rise:
+            parseFloat(
+              document
+                .getElementById("sea_level_rise")
+                .value
+            ),
+
+          erosion_rate:
+            parseFloat(
+              document
+                .getElementById("erosion_rate")
+                .value
+            ),
+
+          pop_density:
+            parseFloat(
+              document
+                .getElementById("pop_density")
+                .value
+            ),
+
+          flood_freq:
+            parseFloat(
+              document
+                .getElementById("flood_freq")
+                .value
+            )
+
+        };
+
+
+        /* ==================================================
+           VALIDATE INPUTS
+        ================================================== */
+
+        const numericValues = [
+
+          payload.elevation,
+          payload.distance_km,
+          payload.rainfall_mm,
+          payload.sea_level_rise,
+          payload.erosion_rate,
+          payload.pop_density,
+          payload.flood_freq
+
+        ];
+
+
+        if (
+          numericValues.some(
+            value =>
+              Number.isNaN(value)
+          )
+        ) {
+
+          alert(
+            "Please enter valid numeric values for all environmental parameters."
+          );
+
+          predictBtn.disabled = false;
+
+          predictBtn.innerHTML = `
+            <i class="fa-solid fa-microchip me-2"></i>
+            Run AI Risk Prediction
+          `;
+
+          return;
+
+        }
+
+
+        /* ==================================================
+           CALL BACKEND
+        ================================================== */
+
+        try {
+
+          const result =
+            await predictRisk(
+              payload
+            );
+
+
+          console.log(
+            "AI Prediction Result:",
+            result
+          );
+
+
+          latestReportData = {
+
+            inputs:
+              payload,
+
+            output:
+              result
+
+          };
+
+
+          /* Enable PDF */
+
+          document
+            .getElementById(
+              "downloadPdfBtn"
+            )
+            .disabled = false;
+
+
+          /* Hide placeholder */
+
+          document
+            .getElementById(
+              "placeholderState"
+            )
+            .classList
+            .add("d-none");
+
+
+          /* Show prediction */
+
+          document
+            .getElementById(
+              "predictionOutput"
+            )
+            .classList
+            .remove("d-none");
+
+
+          /* Timestamp */
+
+          document
+            .getElementById(
+              "resultTimestamp"
+            )
+            .textContent =
+              result.timestamp ||
+              "";
+
+
+          /* =================================================
+             RISK LEVEL
+          ================================================= */
+
+          const riskLevel =
+            normalizeRiskLevel(
+              result.risk_level
+            );
+
+
+          const classEl =
+            document.getElementById(
+              "predClassText"
+            );
+
+
+          classEl.textContent =
+            riskLevel;
+
+
+          classEl.className =
+            "fw-bold mb-0 mt-1 " +
+
+            (
+              riskLevel === "High Risk"
+
+                ? "text-danger"
+
+                : riskLevel === "Medium Risk"
+
+                  ? "text-warning"
+
+                  : "text-success"
+            );
+
+
+          /* =================================================
+             MODEL CONFIDENCE
+          ================================================= */
+
+          document
+            .getElementById(
+              "predProbText"
+            )
+            .textContent =
+              `${Number(
+                result.probability || 0
+              ).toFixed(1)}%`;
+
+
+          /* =================================================
+             RISK FACTORS
+          ================================================= */
+
+          const factorsList =
+            document.getElementById(
+              "factorsList"
+            );
+
+
+          factorsList.innerHTML =
+            "";
+
+
+          if (
+
+            Array.isArray(
+              result.factors
+            )
+
+            &&
+
+            result.factors.length > 0
+
+          ) {
+
+            result.factors.forEach(
+              factor => {
+
+                const li =
+                  document.createElement(
+                    "li"
+                  );
+
+                li.className =
+                  "mb-1";
+
+                li.textContent =
+                  factor;
+
+                factorsList.appendChild(
+                  li
+                );
+
+              }
+            );
+
+          }
+
+          else {
+
+            factorsList.innerHTML =
+              "<li>No contributing factors returned.</li>";
+
+          }
+
+
+          /* =================================================
+             RECOMMENDATIONS
+          ================================================= */
+
+          const recommendationsList =
+            document.getElementById(
+              "recommendationsList"
+            );
+
+
+          recommendationsList.innerHTML =
+            "";
+
+
+          if (
+
+            Array.isArray(
+              result.recommendations
+            )
+
+            &&
+
+            result.recommendations.length > 0
+
+          ) {
+
+            result.recommendations.forEach(
+              recommendation => {
+
+                const li =
+                  document.createElement(
+                    "li"
+                  );
+
+                li.className =
+                  "mb-1";
+
+                li.textContent =
+                  recommendation;
+
+                recommendationsList
+                  .appendChild(li);
+
+              }
+            );
+
+          }
+
+          else {
+
+            recommendationsList.innerHTML =
+              "<li>No recommendations returned.</li>";
+
+          }
+
+
+          /* =================================================
+             PROBABILITY CHART
+          ================================================= */
+
+          if (probChartInstance) {
+
+            probChartInstance.destroy();
+
+          }
+
+
+          const probabilities =
+            result.class_probabilities ||
+            {};
+
+
+          /*
+            Current backend returns:
+
+            {
+              "Low": number,
+              "Medium": number,
+              "High": number
+            }
+
+            This page therefore uses:
+              probabilities.Low
+              probabilities.Medium
+              probabilities.High
+          */
+
+
+          const lowProbability =
+            Number(
+              probabilities.Low ??
+              0
+            );
+
+
+          const mediumProbability =
+            Number(
+              probabilities.Medium ??
+              0
+            );
+
+
+          const highProbability =
+            Number(
+              probabilities.High ??
+              0
+            );
+
+
+          probChartInstance =
+            new Chart(
+
+              document.getElementById(
+                "probChart"
+              ),
+
+              {
+
+                type: "bar",
+
+                data: {
+
+                  labels: [
+                    "Low",
+                    "Medium",
+                    "High"
+                  ],
+
+                  datasets: [
+
+                    {
+
+                      label:
+                        "Probability (%)",
+
+                      data: [
+
+                        lowProbability,
+                        mediumProbability,
+                        highProbability
+
+                      ],
+
+                      backgroundColor: [
+                        "#10b981",
+                        "#f59e0b",
+                        "#ef4444"
+                      ]
+
+                    }
+
+                  ]
+
+                },
+
+
+                options: {
+
+                  responsive: true,
+
+                  plugins: {
+
+                    legend: {
+                      display: false
+                    }
+
+                  },
+
+
+                  scales: {
+
+                    y: {
+
+                      beginAtZero:
+                        true,
+
+                      max: 100,
+
+                      ticks: {
+
+                        color:
+                          "#61758a"
+
+                      }
+
+                    },
+
+
+                    x: {
+
+                      ticks: {
+
+                        color:
+                          "#61758a"
+
+                      }
+
+                    }
+
+                  }
+
+                }
+
+              }
+
+            );
+
+        }
+
+        catch (error) {
+
+          console.error(
+            "Prediction failed:",
+            error
+          );
+
+
+          alert(
+            `Prediction failed: ${error.message}`
+          );
+
+        }
+
+
+        /* ==================================================
+           RESTORE BUTTON
+        ================================================== */
+
+        predictBtn.disabled =
+          false;
+
+        predictBtn.innerHTML = `
+          <i class="fa-solid fa-microchip me-2"></i>
+          Run AI Risk Prediction
+        `;
+
+      }
+    );
+
+
+  /* =======================================================
+     PDF REPORT
+  ======================================================= */
+
+  document
+    .getElementById(
+      "downloadPdfBtn"
+    )
+    .addEventListener(
+      "click",
+      () => {
+
+        if (!latestReportData) {
+          return;
+        }
+
+
+        const {
+          jsPDF
+        } =
+          window.jspdf;
+
+
+        const doc =
+          new jsPDF();
+
+
+        const {
+          inputs,
+          output
+        } =
+          latestReportData;
+
+
+        /* =================================================
+           HEADER
+        ================================================= */
+
+        doc.setFillColor(
+          9,
+          19,
+          43
+        );
+
+
+        doc.rect(
+          0,
+          0,
+          210,
+          32,
+          "F"
+        );
+
+
+        doc.setTextColor(
+          0,
+          245,
+          212
+        );
+
+
+        doc.setFontSize(
+          16
+        );
+
+
+        doc.text(
+          "AI-BASED COASTAL RISK MAPPING REPORT",
+          14,
+          16
+        );
+
+
+        doc.setTextColor(
+          255,
+          255,
+          255
+        );
+
+
+        doc.setFontSize(
+          10
+        );
+
+
+        doc.text(
+          `Generated: ${
+            output.timestamp ||
+            new Date()
+              .toLocaleString()
+          } | Simulated Academic Assessment`,
+          14,
+          24
+        );
+
+
+        /* =================================================
+           LOCATION
+        ================================================= */
+
+        doc.setTextColor(
+          20,
+          20,
+          20
+        );
+
+
+        doc.setFontSize(
+          12
+        );
+
+
+        doc.text(
+          `Target Location: ${inputs.location_name} (${inputs.state} Coastline)`,
+          14,
+          44
+        );
+
+
+        doc.text(
+          `AI Predicted Risk Level: ${
+            normalizeRiskLevel(
+              output.risk_level
+            )
+          } (${Number(
+            output.probability ||
+            0
+          ).toFixed(1)}% Confidence)`,
+          14,
+          52
+        );
+
+
+        /* =================================================
+           INPUT PARAMETERS
+        ================================================= */
+
+        doc.setFontSize(
+          11
+        );
+
+
+        doc.text(
+          "Environmental Input Parameters:",
+          14,
+          66
+        );
+
+
+        doc.setFontSize(
+          10
+        );
+
+
+        doc.text(
+          `- Coastal Elevation: ${inputs.elevation} m above MSL`,
+          18,
+          74
+        );
+
+
+        doc.text(
+          `- Distance from Shoreline: ${inputs.distance_km} km`,
+          18,
+          80
+        );
+
+
+        doc.text(
+          `- Annual Rainfall: ${inputs.rainfall_mm} mm/year`,
+          18,
+          86
+        );
+
+
+        doc.text(
+          `- Sea-Level Rise Indicator: ${inputs.sea_level_rise} mm/year`,
+          18,
+          92
+        );
+
+
+        doc.text(
+          `- Coastal Erosion Rate: ${inputs.erosion_rate} m/year`,
+          18,
+          98
+        );
+
+
+        doc.text(
+          `- Population Density: ${inputs.pop_density} persons/sq.km`,
+          18,
+          104
+        );
+
+
+        doc.text(
+          `- Historical Flood Frequency: ${inputs.flood_freq} events/year`,
+          18,
+          110
+        );
+
+
+        /* =================================================
+           RISK FACTORS
+        ================================================= */
+
+        doc.setFontSize(
+          11
+        );
+
+
+        doc.text(
+          "Key Contributing Risk Factors:",
+          14,
+          124
+        );
+
+
+        doc.setFontSize(
+          9.5
+        );
+
+
+        let yPos =
+          132;
+
+
+        if (
+          Array.isArray(
+            output.factors
+          )
+        ) {
+
+          output.factors.forEach(
+            factor => {
+
+              const lines =
+                doc.splitTextToSize(
+                  `• ${factor}`,
+                  178
+                );
+
+
+              doc.text(
+                lines,
+                18,
+                yPos
+              );
+
+
+              yPos +=
+                lines.length *
+                6;
+
+            }
+          );
+
+        }
+
+
+        /* =================================================
+           RECOMMENDATIONS
+        ================================================= */
+
+        yPos += 6;
+
+
+        doc.setFontSize(
+          11
+        );
+
+
+        doc.text(
+          "Recommended Coastal Mitigation Strategies:",
+          14,
+          yPos
+        );
+
+
+        yPos += 8;
+
+
+        doc.setFontSize(
+          9.5
+        );
+
+
+        if (
+          Array.isArray(
+            output.recommendations
+          )
+        ) {
+
+          output.recommendations.forEach(
+            recommendation => {
+
+              const lines =
+                doc.splitTextToSize(
+                  `• ${recommendation}`,
+                  178
+                );
+
+
+              doc.text(
+                lines,
+                18,
+                yPos
+              );
+
+
+              yPos +=
+                lines.length *
+                6;
+
+            }
+          );
+
+        }
+
+
+        /* =================================================
+           DISCLAIMER
+        ================================================= */
+
+        yPos += 8;
+
+
+        doc.setFontSize(
+          8.5
+        );
+
+
+        doc.setTextColor(
+          120,
+          120,
+          120
+        );
+
+
+        const disclaimerLines =
+          doc.splitTextToSize(
+            "Disclaimer: This report contains simulated AI output generated for academic research and demonstration purposes only. It is not an official coastal hazard assessment or prediction.",
+            178
+          );
+
+
+        doc.text(
+          disclaimerLines,
+          14,
+          yPos
+        );
+
+
+        /* =================================================
+           SAVE PDF
+        ================================================= */
+
+        const safeLocationName =
+          String(
+            inputs.location_name ||
+            "Coastal_Zone"
+          )
+            .replace(
+              /\s+/g,
+              "_"
+            )
+            .replace(
+              /[^a-zA-Z0-9_-]/g,
+              ""
+            );
+
+
+        doc.save(
+          `Coastal_Risk_Report_${safeLocationName}.pdf`
+        );
+
+      }
+    );
+
+});
+
+</script>
+
+</body>
+</html>
