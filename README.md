@@ -33,6 +33,50 @@ For hosted administration, invite the intended administrator through the project
 
 The hosted API evaluates the same trained forest with its exported tree data. If the bundled model is retrained, run `python ml/export_model.py` using the Python dependencies above and include the updated `netlify/server/forest.json.gz` in the deployment.
 
+## Deployment
+
+The app serves both the frontend and `/api` from one Flask service. It needs no
+third-party application API key; OpenStreetMap tiles and browser libraries load
+from public tile/CDN URLs. A network connection is needed for those assets.
+
+### Render (Docker)
+
+1. Push this repository to a Git provider and create a Render Blueprint from it.
+2. Render reads `render.yaml`, builds the Docker image and mounts a persistent
+   disk at `/data` for SQLite. The configured `starter` service and persistent
+   disk are paid Render resources; review current pricing before creating it.
+3. Wait for the `/` health check to pass and open the service URL.
+
+The database is initialized with sample locations on first startup. Keep
+`DATABASE_PATH` on the persistent disk. The bundled SQLite database in the
+repository is not copied into the container; this avoids shipping local/demo
+history as deployed state. The model is bundled at `ml/saved_model.pkl`.
+
+### Docker
+
+Build and run with a persistent volume so saved predictions survive container
+replacement:
+
+```sh
+docker build -t coastal-risk-mapping .
+docker run --rm -p 5000:5000 -v coastal-risk-data:/data coastal-risk-mapping
+```
+
+Open `http://localhost:5000`. The container uses Gunicorn and listens on the
+platform-provided `PORT` (5000 locally). For local development, copy
+`.env.example` to `.env`, then run `python backend/app.py`; debug mode stays off
+unless `FLASK_DEBUG=true` is explicitly set. `CORS_ORIGINS` is optional and
+accepts a comma-separated allowlist; leave it empty for the same-origin setup.
+
+### Deployment scope
+
+This is an academic demonstration, not an operational warning service. The
+admin API currently allows unauthenticated location changes, and prediction
+requests are not rate-limited. Deploy only to a controlled/demo audience until
+authentication, abuse controls and an operational data policy are added. The
+bundled data and model are illustrative and should not be used for safety
+decisions.
+
 ## API
 
 - `GET /api/stats` — dashboard statistics.

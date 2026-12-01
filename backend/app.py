@@ -2,6 +2,8 @@ import os
 import sqlite3
 from datetime import datetime
 
+from dotenv import load_dotenv
+
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import joblib
@@ -16,9 +18,11 @@ import pandas as pd
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(BASE_DIR)
 
+load_dotenv(os.path.join(ROOT_DIR, ".env"))
+
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 DB_DIR = os.path.join(BASE_DIR, "database")
-DB_PATH = os.path.join(DB_DIR, "coastal_risk.db")
+DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(DB_DIR, "coastal_risk.db"))
 MODEL_PATH = os.path.join(ROOT_DIR, "ml", "saved_model.pkl")
 MODEL_FEATURES = [
     "elevation_m",
@@ -30,7 +34,7 @@ MODEL_FEATURES = [
     "flood_frequency_per_year"
 ]
 
-os.makedirs(DB_DIR, exist_ok=True)
+os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 
 
 # =========================================================
@@ -43,7 +47,9 @@ app = Flask(
     static_url_path=""
 )
 
-CORS(app)
+cors_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip()]
+if cors_origins:
+    CORS(app, resources={r"/api/*": {"origins": cors_origins}})
 
 
 # =========================================================
@@ -1294,6 +1300,7 @@ if __name__ == "__main__":
     )
 
     app.run(
-        debug=True,
-        port=5000
+        host=os.getenv("HOST", "127.0.0.1"),
+        debug=os.getenv("FLASK_DEBUG", "false").lower() == "true",
+        port=int(os.getenv("PORT", "5000"))
     )
