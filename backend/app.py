@@ -1257,6 +1257,11 @@ def get_shoreline_data():
     })
 
 
+@app.route("/api/admin/session", methods=["GET"])
+def get_local_admin_session():
+    return jsonify({"signedIn": False, "admin": True, "local": True})
+
+
 # =========================================================
 # GET PREDICTIONS
 # =========================================================

@@ -17,7 +17,7 @@
     rel="stylesheet"
   >
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
@@ -42,35 +42,35 @@
     <ul class="sidebar-nav">
 
       <li>
-        <a href="index.html">
+        <a href="/index.html">
           <i class="fa-solid fa-house"></i>
           <span class="nav-text">Home & About</span>
         </a>
       </li>
 
       <li>
-        <a href="dashboard.html">
+        <a href="/dashboard.html">
           <i class="fa-solid fa-chart-line"></i>
           <span class="nav-text">Risk Dashboard</span>
         </a>
       </li>
 
       <li>
-        <a href="map.html">
+        <a href="/map.html">
           <i class="fa-solid fa-map-location-dot"></i>
           <span class="nav-text">Coastal Risk Map</span>
         </a>
       </li>
 
       <li>
-        <a href="analysis.html">
+        <a href="/analysis.html">
           <i class="fa-solid fa-brain"></i>
           <span class="nav-text">AI Risk Analysis</span>
         </a>
       </li>
 
       <li>
-        <a href="admin.html" class="active">
+        <a href="/admin.html" class="active">
           <i class="fa-solid fa-sliders"></i>
           <span class="nav-text">Admin & History</span>
         </a>
@@ -87,7 +87,7 @@
 
     <div class="page-context">
       <i class="fa-solid fa-database me-1"></i>
-      SQLite Database Management & AI Prediction Audit Log
+      Location Management & AI Prediction History
     </div>
 
 
@@ -108,7 +108,7 @@
       </span>
 
       <span class="badge bg-info text-dark">
-        SQLite Connected
+        Coastal Risk Dataset
       </span>
 
     </div>
@@ -117,6 +117,28 @@
     <!-- ================= PAGE BODY ================= -->
 
     <div class="container-fluid p-4">
+
+      <section class="gis-card mb-4" aria-labelledby="adminAccessHeading">
+        <h5 id="adminAccessHeading" class="text-white fw-bold">Location editor access</h5>
+        <p id="adminAuthStatus" class="mb-3" role="status">Checking editor access…</p>
+        <form id="adminLogin" hidden>
+          <div class="row g-2 align-items-end mb-2">
+            <div class="col-sm-5" id="adminEmailField">
+              <label class="form-label" for="adminEmail">Email</label>
+              <input class="form-control" id="adminEmail" type="email" autocomplete="username" required>
+            </div>
+            <div class="col-sm-5">
+              <label class="form-label" id="adminPasswordLabel" for="adminPassword">Password</label>
+              <input class="form-control" id="adminPassword" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="col-sm-2">
+              <button id="adminLoginButton" class="btn btn-outline-info" type="submit">Sign in</button>
+            </div>
+          </div>
+          <button id="adminRecover" type="button" class="btn btn-sm btn-link text-info px-0">Reset password</button>
+        </form>
+        <button id="adminLogout" class="btn btn-sm btn-outline-info" type="button" hidden>Sign out</button>
+      </section>
 
       <div class="row g-4 mb-4">
 
@@ -131,7 +153,7 @@
               Add Coastal Monitoring Location
             </h5>
 
-            <form id="addLocationForm">
+            <form id="addLocationForm" hidden>
 
               <!-- NAME + STATE -->
 
@@ -477,7 +499,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<script src="js/app.js"></script>
+<script src="/js/app.js"></script>
+<script type="module" src="/js/admin-auth.bundle.js"></script>
 
 
 <script>
@@ -554,6 +577,7 @@ async function loadAdminData() {
                 class="btn btn-outline-danger btn-sm py-0 px-2"
                 data-delete-id="${id}"
                 title="Delete location"
+                ${document.getElementById("addLocationForm").hidden ? "hidden" : ""}
               >
                 <i class="fa-solid fa-trash"></i>
               </button>
@@ -990,6 +1014,13 @@ document.addEventListener(
 
   }
 );
+
+document.addEventListener("coastal-admin-access", event => {
+  document.getElementById("addLocationForm").hidden = !event.detail.admin;
+  document.querySelectorAll("[data-delete-id]").forEach(button => {
+    button.hidden = !event.detail.admin;
+  });
+});
 
 </script>
 
