@@ -94,6 +94,53 @@ def normalize_risk_label(label):
     return risk_level
 
 
+FEATURE_LABELS = {
+    "elevation_m": "Elevation",
+    "distance_from_shore_km": "Distance from shore",
+    "annual_rainfall_mm": "Annual rainfall",
+    "sea_level_change_mm_per_year": "Sea-level change",
+    "erosion_rate_m_per_year": "Erosion rate",
+    "population_density_per_km2": "Population density",
+    "flood_frequency_per_year": "Flood frequency"
+}
+
+
+def run_model_prediction(values):
+    features = pd.DataFrame([[values[key] for key in MODEL_FEATURES]], columns=MODEL_FEATURES)
+    predicted_label = str(ml_model.predict(features)[0])
+    probabilities = ml_model.predict_proba(features)[0]
+    classes = [str(value) for value in ml_model.classes_]
+    normalized_probabilities = {
+        name: 0.0 for name in ("Low", "Medium", "High")
+    }
+
+    for class_name, probability in zip(classes, probabilities):
+        key = class_name.strip().lower().removesuffix(" risk").title()
+        if key in normalized_probabilities:
+            normalized_probabilities[key] = round(float(probability) * 100, 1)
+
+    importance_values = getattr(ml_model, "feature_importances_", None)
+    global_importance = []
+    if importance_values is not None:
+        global_importance = [
+            {
+                "feature": key,
+                "label": FEATURE_LABELS.get(key, key),
+                "importance": float(value)
+            }
+            for key, value in zip(MODEL_FEATURES, importance_values)
+        ]
+        global_importance.sort(key=lambda item: item["importance"], reverse=True)
+
+    normalized_label = predicted_label.strip().lower().removesuffix(" risk").title()
+    return {
+        "risk_level": normalize_risk_label(predicted_label),
+        "probability": normalized_probabilities.get(normalized_label, 0.0),
+        "class_probabilities": normalized_probabilities,
+        "global_feature_importance": global_importance
+    }
+
+
 # =========================================================
 # DATABASE CONNECTION
 # =========================================================
@@ -570,6 +617,12 @@ def get_stats():
         if total > 0
         else 0
     )
+    average_population_density = round(
+        sum(loc["pop_density"] for loc in locations) / total, 1
+    ) if total else None
+    average_model_confidence = round(
+        sum(loc["risk_probability"] for loc in locations) / total, 1
+    ) if total else None
 
     states = {}
 
@@ -629,6 +682,9 @@ def get_stats():
         "medium_risk": medium,
         "low_risk": low,
         "coastal_risk_percentage": risk_pct,
+        "average_risk_severity_index": risk_pct,
+        "average_population_density": average_population_density,
+        "average_model_confidence": average_model_confidence,
         "state_summary": state_summary,
         "recent_activity": [
             dict(row) for row in recent_preds
@@ -883,52 +939,17 @@ def predict_risk():
             raise ValueError("Environmental values must be finite, non-negative numbers.")
 
 
-        # -------------------------------------------------
-        # Create model input
-        # -------------------------------------------------
-
-        features = pd.DataFrame([[
-            elevation,
-            distance_km,
-            rainfall_mm,
-            sea_level_rise,
-            erosion_rate,
-            pop_density,
-            flood_freq
-        ]], columns=MODEL_FEATURES)
-
-
-        # -------------------------------------------------
-        # ML PREDICTION
-        # -------------------------------------------------
-
-        # New Random Forest model predicts:
-        # "Low", "Medium", or "High"
-
-        predicted_label = str(
-            ml_model.predict(features)[0]
-        )
-
-        probs = ml_model.predict_proba(features)[0]
-
-        risk_level = normalize_risk_label(predicted_label)
-
-        # Find the correct probability index
-        # from the model's actual class order.
-
-        class_names = [
-            str(c)
-            for c in ml_model.classes_
-        ]
-
-        predicted_index = class_names.index(
-            predicted_label
-        )
-
-        confidence = round(
-            float(probs[predicted_index]) * 100,
-            1
-        )
+        model_result = run_model_prediction({
+            "elevation_m": elevation,
+            "distance_from_shore_km": distance_km,
+            "annual_rainfall_mm": rainfall_mm,
+            "sea_level_change_mm_per_year": sea_level_rise,
+            "erosion_rate_m_per_year": erosion_rate,
+            "population_density_per_km2": pop_density,
+            "flood_frequency_per_year": flood_freq
+        })
+        risk_level = model_result["risk_level"]
+        confidence = model_result["probability"]
 
 
         # =================================================
@@ -1044,6 +1065,24 @@ def predict_risk():
                 "and eco-friendly land management."
             ]
 
+        if erosion_rate > 3.0:
+            recommendations.append(
+                "Prioritize shoreline monitoring and erosion assessment for this location."
+            )
+        if flood_freq >= 6:
+            recommendations.append(
+                "Prioritize local flood-risk assessment and drainage monitoring."
+            )
+        if elevation < 5.0:
+            recommendations.append(
+                "Prioritize low-elevation coastal zones for further site assessment."
+            )
+        if sea_level_rise > 3.5:
+            recommendations.append(
+                "Review available local sea-level observations and their measurement period."
+            )
+        recommendations = list(dict.fromkeys(recommendations))
+
 
         # =================================================
         # SAVE PREDICTION
@@ -1099,28 +1138,6 @@ def predict_risk():
         # assuming that [0], [1], [2] always correspond
         # to Low, Medium, High.
 
-        probability_map = {
-            "Low": 0.0,
-            "Medium": 0.0,
-            "High": 0.0
-        }
-
-        for class_name, probability in zip(
-            class_names,
-            probs
-        ):
-
-            normalized_name = class_name.strip().lower().removesuffix(" risk").title()
-
-            if normalized_name in probability_map:
-
-                probability_map[
-                    normalized_name
-                ] = round(
-                    float(probability) * 100,
-                    1
-                )
-
         return jsonify({
 
             "location_name": location_name,
@@ -1131,7 +1148,9 @@ def predict_risk():
 
             "probability": confidence,
 
-            "class_probabilities": probability_map,
+            "class_probabilities": model_result["class_probabilities"],
+
+            "global_feature_importance": model_result["global_feature_importance"],
 
             "factors": factors,
 
@@ -1152,6 +1171,84 @@ def predict_risk():
             "error":
                 f"Invalid input parameters: {str(e)}"
         }), 400
+
+
+# =========================================================
+# GET PREDICTIONS
+# =========================================================
+
+@app.route("/api/scenario", methods=["POST"])
+def predict_scenario():
+    if ml_model is None:
+        return jsonify({"error": "The prediction model is unavailable."}), 503
+
+    data = request.get_json(silent=True) or {}
+    inputs = data.get("inputs")
+    adjustments = data.get("adjustments", {})
+    input_fields = {
+        "elevation_m": "elevation",
+        "distance_from_shore_km": "distance_km",
+        "annual_rainfall_mm": "rainfall_mm",
+        "sea_level_change_mm_per_year": "sea_level_rise",
+        "erosion_rate_m_per_year": "erosion_rate",
+        "population_density_per_km2": "pop_density",
+        "flood_frequency_per_year": "flood_freq"
+    }
+
+    try:
+        if not isinstance(inputs, dict) or not isinstance(adjustments, dict):
+            raise ValueError("Scenario inputs and adjustments must be objects.")
+
+        current_values = {
+            feature: float(inputs[field])
+            for feature, field in input_fields.items()
+        }
+        if not np.isfinite(list(current_values.values())).all() or any(
+            value < 0 for value in current_values.values()
+        ):
+            raise ValueError("Scenario values must be finite and non-negative.")
+
+        scenario_values = current_values.copy()
+        scenario_fields = {
+            "sea_level_rise": "sea_level_change_mm_per_year",
+            "erosion_rate": "erosion_rate_m_per_year",
+            "flood_freq": "flood_frequency_per_year"
+        }
+        comparison = []
+        for field, feature in scenario_fields.items():
+            percent = float(adjustments.get(field, 0))
+            if not np.isfinite(percent) or percent < 0 or percent > 500:
+                raise ValueError("Scenario adjustments must be between 0% and 500%.")
+            current = current_values[feature]
+            changed = current * (1 + percent / 100)
+            scenario_values[feature] = changed
+            comparison.append({
+                "field": field,
+                "current": current,
+                "scenario": changed,
+                "change_percent": percent
+            })
+
+        return jsonify({
+            "current": run_model_prediction(current_values),
+            "scenario": run_model_prediction(scenario_values),
+            "parameters": comparison,
+            "disclaimer": "Scenario values are hypothetical inputs to the existing model, not forecasts."
+        })
+    except (KeyError, TypeError, ValueError) as error:
+        return jsonify({"error": f"Invalid scenario input: {error}"}), 400
+    except Exception:
+        app.logger.exception("Scenario prediction failed")
+        return jsonify({"error": "Scenario prediction could not be completed."}), 500
+
+
+@app.route("/api/shoreline", methods=["GET"])
+def get_shoreline_data():
+    return jsonify({
+        "available": False,
+        "records": [],
+        "message": "Historical shoreline transect data is not included in this project."
+    })
 
 
 # =========================================================

@@ -24,6 +24,17 @@ function getPredictions() {
   return apiRequest("/predictions");
 }
 
+function runScenario(payload) {
+  return apiRequest("/scenario", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+function getShorelineData() {
+  return apiRequest("/shoreline");
+}
+
 function predictRisk(payload) {
   return apiRequest("/predict", {
     method: "POST",

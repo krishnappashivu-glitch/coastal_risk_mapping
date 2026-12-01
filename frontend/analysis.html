@@ -533,6 +533,12 @@
               </div>
 
 
+              <div class="model-importance-panel p-3 rounded mb-3">
+                <h6 class="fw-bold small mb-1">Random Forest model-wide feature importance</h6>
+                <p class="text-muted small mb-2">Global split-based importance across the trained model; it is not a location-specific causal explanation.</p>
+                <div id="featureImportanceList" aria-live="polite"></div>
+              </div>
+
               <!-- ================= RECOMMENDATIONS ================= -->
 
               <div
@@ -555,6 +561,25 @@
               </div>
 
             </div>
+
+            <section id="scenarioPanel" class="scenario-panel mt-3 d-none" aria-labelledby="scenarioHeading">
+              <h6 id="scenarioHeading" class="fw-bold">Scenario analysis</h6>
+              <p class="text-muted small">Adjust selected inputs and compare a hypothetical prediction from the same Random Forest. This is not a forecast.</p>
+              <div class="row g-2 align-items-end">
+                <div class="col-sm-4"><label class="form-label" for="scenarioSeaLevel">Sea-level change (%)</label><input class="form-control" id="scenarioSeaLevel" type="number" min="0" max="500" step="5" value="30"></div>
+                <div class="col-sm-4"><label class="form-label" for="scenarioErosion">Erosion rate (%)</label><input class="form-control" id="scenarioErosion" type="number" min="0" max="500" step="5" value="20"></div>
+                <div class="col-sm-4"><label class="form-label" for="scenarioFlood">Flood frequency (%)</label><input class="form-control" id="scenarioFlood" type="number" min="0" max="500" step="5" value="10"></div>
+                <div class="col-12"><button class="btn btn-cyan btn-sm" id="runScenarioBtn" type="button">Run scenario</button><span id="scenarioError" class="small text-danger ms-2" role="status"></span></div>
+              </div>
+              <div id="scenarioResult" class="d-none mt-3">
+                <div class="row g-2 mb-3">
+                  <div class="col-sm-4"><div class="scenario-result"><span>Current model class</span><strong id="scenarioCurrentRisk"></strong></div></div>
+                  <div class="col-sm-4"><div class="scenario-result"><span>Scenario model class</span><strong id="scenarioPredictedRisk"></strong></div></div>
+                  <div class="col-sm-4"><div class="scenario-result"><span>Class change</span><strong id="scenarioChange"></strong></div></div>
+                </div>
+                <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Parameter</th><th>Current</th><th>Scenario</th><th>Adjustment</th></tr></thead><tbody id="scenarioParametersTable"></tbody></table></div>
+              </div>
+            </section>
 
           </div>
 
@@ -916,7 +941,13 @@ document.addEventListener("DOMContentLoaded", async () => {
               payload,
 
             output:
-              result
+              result,
+
+            scenario: null,
+            coordinates: (() => {
+              const selected = presetLocations.find(location => location.name === payload.location_name);
+              return selected ? { latitude: Number(selected.lat), longitude: Number(selected.lng) } : null;
+            })()
 
           };
 
@@ -948,6 +979,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             )
             .classList
             .remove("d-none");
+
+          document.getElementById("scenarioPanel").classList.remove("d-none");
+          document.getElementById("scenarioResult").classList.add("d-none");
+          document.getElementById("scenarioError").textContent = "";
 
 
           /* Timestamp */
@@ -1066,6 +1101,24 @@ document.addEventListener("DOMContentLoaded", async () => {
               "<li>No contributing factors returned.</li>";
 
           }
+
+          const importanceList = document.getElementById("featureImportanceList");
+          importanceList.replaceChildren();
+          (Array.isArray(result.global_feature_importance) ? result.global_feature_importance : []).forEach(item => {
+            const row = document.createElement("div");
+            row.className = "importance-row";
+            const label = document.createElement("span");
+            label.textContent = item.label;
+            const value = document.createElement("strong");
+            value.textContent = `${(Number(item.importance) * 100).toFixed(1)}%`;
+            const track = document.createElement("div");
+            track.className = "importance-track";
+            const bar = document.createElement("span");
+            bar.style.width = `${Math.max(0, Math.min(100, Number(item.importance) * 100))}%`;
+            track.appendChild(bar);
+            row.append(label, track, value);
+            importanceList.appendChild(row);
+          });
 
 
           /* =================================================
@@ -1306,6 +1359,46 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       }
     );
+
+  document.getElementById("runScenarioBtn").addEventListener("click", async () => {
+    const button = document.getElementById("runScenarioBtn");
+    const errorElement = document.getElementById("scenarioError");
+    const adjustments = {
+      sea_level_rise: Number(document.getElementById("scenarioSeaLevel").value),
+      erosion_rate: Number(document.getElementById("scenarioErosion").value),
+      flood_freq: Number(document.getElementById("scenarioFlood").value)
+    };
+    if (Object.values(adjustments).some(value => !Number.isFinite(value) || value < 0 || value > 500)) {
+      errorElement.textContent = "Enter adjustments from 0% to 500%.";
+      return;
+    }
+
+    button.disabled = true;
+    errorElement.textContent = "";
+    try {
+      const result = await runScenario({ inputs: latestReportData.inputs, adjustments });
+      latestReportData.scenario = result;
+      document.getElementById("scenarioCurrentRisk").textContent = result.current.risk_level;
+      document.getElementById("scenarioPredictedRisk").textContent = result.scenario.risk_level;
+      document.getElementById("scenarioChange").textContent = result.current.risk_level === result.scenario.risk_level
+        ? "No class change" : `${result.current.risk_level} → ${result.scenario.risk_level}`;
+      const table = document.getElementById("scenarioParametersTable");
+      table.replaceChildren();
+      const labels = { sea_level_rise: "Sea-level change", erosion_rate: "Erosion rate", flood_freq: "Flood frequency" };
+      result.parameters.forEach(parameter => {
+        const row = document.createElement("tr");
+        [labels[parameter.field], Number(parameter.current).toFixed(2), Number(parameter.scenario).toFixed(2), `+${parameter.change_percent}%`]
+          .forEach(value => { const cell = document.createElement("td"); cell.textContent = value; row.appendChild(cell); });
+        table.appendChild(row);
+      });
+      document.getElementById("scenarioResult").classList.remove("d-none");
+    } catch (error) {
+      console.error("Scenario analysis failed:", error);
+      errorElement.textContent = "Scenario could not be calculated. Check the inputs and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 
 
   /* =======================================================
@@ -1660,6 +1753,59 @@ document.addEventListener("DOMContentLoaded", async () => {
           14,
           yPos
         );
+
+        doc.addPage();
+        doc.setFillColor(9, 19, 43);
+        doc.rect(0, 0, 210, 24, "F");
+        doc.setTextColor(0, 245, 212);
+        doc.setFontSize(14);
+        doc.text("MODEL DETAILS & SCENARIO", 14, 16);
+        doc.setTextColor(20, 20, 20);
+        doc.setFontSize(10);
+        let detailY = 36;
+        const writeReportLines = (heading, lines) => {
+          doc.setFontSize(11);
+          doc.text(heading, 14, detailY);
+          detailY += 7;
+          doc.setFontSize(9.5);
+          lines.forEach(line => {
+            const wrapped = doc.splitTextToSize(`- ${line}`, 178);
+            if (detailY + wrapped.length * 5 > 280) {
+              doc.addPage();
+              detailY = 20;
+            }
+            doc.text(wrapped, 18, detailY);
+            detailY += wrapped.length * 5 + 1;
+          });
+          detailY += 5;
+        };
+
+        writeReportLines("Location coordinates", [
+          latestReportData.coordinates
+            ? `Preset location coordinates: ${latestReportData.coordinates.latitude}, ${latestReportData.coordinates.longitude}`
+            : "Coordinates unavailable for this manually entered location."
+        ]);
+        writeReportLines("Class probabilities", Object.entries(output.class_probabilities || {})
+          .map(([risk, probability]) => `${risk}: ${Number(probability).toFixed(1)}%`));
+        writeReportLines("Global Random Forest feature importance", (output.global_feature_importance || [])
+          .map(item => `${item.label}: ${(Number(item.importance) * 100).toFixed(1)}%`));
+        writeReportLines("Importance interpretation", [
+          "Feature importance is model-wide, not a local causal explanation for this specific prediction."
+        ]);
+        if (latestReportData.scenario) {
+          writeReportLines("Hypothetical scenario comparison", [
+            `Current model class: ${latestReportData.scenario.current.risk_level}`,
+            `Scenario model class: ${latestReportData.scenario.scenario.risk_level}`,
+            ...latestReportData.scenario.parameters.map(parameter =>
+              `${parameter.field}: ${Number(parameter.current).toFixed(2)} to ${Number(parameter.scenario).toFixed(2)} (+${parameter.change_percent}%)`)
+          ]);
+        } else {
+          writeReportLines("Hypothetical scenario comparison", ["No scenario was run for this report."]);
+        }
+        writeReportLines("Shoreline data and map snapshot", [
+          "Historical shoreline transect data is not included; no shoreline trend is inferred.",
+          "A map snapshot is not embedded because this project has no map-export facility."
+        ]);
 
 
         /* =================================================

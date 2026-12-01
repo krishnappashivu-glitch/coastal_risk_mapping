@@ -166,7 +166,7 @@
 
         <!-- TOTAL -->
 
-        <div class="col-md-3 col-sm-6">
+        <div class="col-xl-2 col-md-4 col-sm-6">
 
           <div class="gis-card">
 
@@ -199,7 +199,7 @@
 
         <!-- HIGH -->
 
-        <div class="col-md-3 col-sm-6">
+        <div class="col-xl-2 col-md-4 col-sm-6">
 
           <div class="gis-card">
 
@@ -232,7 +232,7 @@
 
         <!-- MEDIUM -->
 
-        <div class="col-md-3 col-sm-6">
+        <div class="col-xl-2 col-md-4 col-sm-6">
 
           <div class="gis-card">
 
@@ -265,7 +265,7 @@
 
         <!-- RISK INDEX -->
 
-        <div class="col-md-3 col-sm-6">
+        <div class="col-xl-2 col-md-4 col-sm-6">
 
           <div class="gis-card">
 
@@ -274,7 +274,7 @@
               <div>
 
                 <div class="stat-label">
-                  Overall Risk Index
+                  Average Risk Severity Index
                 </div>
 
                 <div
@@ -299,6 +299,12 @@
 
         </div>
 
+        <div class="col-xl-2 col-md-4 col-sm-6">
+          <div class="gis-card"><div class="stat-label">Low-Risk Zones</div><div class="stat-value text-success" id="kpiLow">--</div></div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-sm-6">
+          <div class="gis-card"><div class="stat-label">Average Population Density</div><div class="stat-value" id="kpiPopulationDensity">--</div><small class="text-muted">people/km² · project records</small></div>
+        </div>
       </div>
 
 
@@ -451,6 +457,31 @@
 
       </div>
 
+      <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+          <section class="gis-card h-100" aria-labelledby="compareHeading">
+            <h5 id="compareHeading" class="fw-bold">Compare locations</h5>
+            <label class="form-label" for="compareLocations">Choose 2–3 monitored locations</label>
+            <select id="compareLocations" class="form-select" multiple size="4" aria-describedby="compareHelp"></select>
+            <p id="compareHelp" class="text-muted small mt-2">Hold Ctrl (Windows) or Command (Mac) to select multiple locations. Values are sourced from the location records.</p>
+            <div class="table-responsive"><table class="table table-sm"><thead id="comparisonHead"></thead><tbody id="comparisonBody"><tr><td class="text-muted">Select two or three locations to compare.</td></tr></tbody></table></div>
+            <p id="comparisonMessage" class="small text-muted mb-0" role="status"></p>
+          </section>
+        </div>
+        <div class="col-lg-5">
+          <section class="gis-card h-100" aria-labelledby="trendHeading">
+            <h5 id="trendHeading" class="fw-bold">Risk trend over time</h5>
+            <p id="trendMessage" class="text-muted small">Loading historical predictions…</p>
+            <canvas id="riskTrendChart" height="190" class="d-none"></canvas>
+          </section>
+        </div>
+      </div>
+
+      <section class="gis-card mb-4" aria-labelledby="shorelineHeading">
+        <h5 id="shorelineHeading" class="fw-bold">Shoreline change analysis</h5>
+        <div id="shorelineStatus" class="text-muted small" role="status">Checking project shoreline data…</div>
+      </section>
+
     </div>
 
   </div>
@@ -492,6 +523,19 @@ document.addEventListener(
       const data =
         await getStats();
 
+      const locations = await getLocations().catch(error => {
+        console.error("Location comparison data failed to load:", error);
+        return [];
+      });
+      const predictions = await getPredictions().catch(error => {
+        console.error("Risk trend data failed to load:", error);
+        return [];
+      });
+      const shoreline = await getShorelineData().catch(error => {
+        console.error("Shoreline dataset status failed to load:", error);
+        return { available: false, message: "Shoreline data status could not be loaded." };
+      });
+
 
       console.log(
         "Dashboard statistics:",
@@ -519,6 +563,11 @@ document.addEventListener(
         .getElementById("kpiMedium")
         .textContent =
           data.medium_risk ?? 0;
+
+      document.getElementById("kpiLow").textContent = data.low_risk ?? 0;
+      document.getElementById("kpiPopulationDensity").textContent =
+        data.average_population_density === null || data.average_population_density === undefined
+          ? "—" : formatNumber(data.average_population_density, 0);
 
 
       document
@@ -997,6 +1046,106 @@ document.addEventListener(
           }
         );
 
+      }
+
+      const compareSelect = document.getElementById("compareLocations");
+      const comparisonHead = document.getElementById("comparisonHead");
+      const comparisonBody = document.getElementById("comparisonBody");
+      const comparisonMessage = document.getElementById("comparisonMessage");
+      if (Array.isArray(locations)) {
+        locations.forEach(location => {
+          const option = document.createElement("option");
+          option.value = String(location.id);
+          option.textContent = `${location.name} (${location.state})`;
+          compareSelect.appendChild(option);
+        });
+      }
+
+      compareSelect.addEventListener("change", () => {
+        const selected = Array.from(compareSelect.selectedOptions)
+          .map(option => locations.find(location => String(location.id) === option.value))
+          .filter(Boolean);
+        comparisonHead.replaceChildren();
+        comparisonBody.replaceChildren();
+        if (selected.length < 2 || selected.length > 3) {
+          comparisonMessage.textContent = selected.length > 3
+            ? "Select no more than three locations." : "Select two or three locations to compare.";
+          return;
+        }
+        comparisonMessage.textContent = "Project-record values; risk confidence is stored per location.";
+        const header = document.createElement("tr");
+        const metricHeader = document.createElement("th");
+        metricHeader.textContent = "Metric";
+        header.appendChild(metricHeader);
+        selected.forEach(location => {
+          const cell = document.createElement("th");
+          cell.textContent = location.name;
+          header.appendChild(cell);
+        });
+        comparisonHead.appendChild(header);
+        const metrics = [
+          ["State", location => location.state],
+          ["Elevation (m)", location => formatNumber(location.elevation)],
+          ["Annual rainfall (mm)", location => formatNumber(location.rainfall_mm)],
+          ["Erosion (m/yr)", location => formatNumber(location.erosion_rate)],
+          ["Flood frequency (/yr)", location => formatNumber(location.flood_freq)],
+          ["Population density (/km²)", location => formatNumber(location.pop_density, 0)],
+          ["Sea-level change (mm/yr)", location => formatNumber(location.sea_level_rise)],
+          ["Risk", location => normalizeRiskLevel(location.risk_level)],
+          ["Stored confidence", location => formatProbability(location.risk_probability)]
+        ];
+        metrics.forEach(([label, valueFor]) => {
+          const row = document.createElement("tr");
+          const labelCell = document.createElement("th");
+          labelCell.textContent = label;
+          row.appendChild(labelCell);
+          selected.forEach(location => {
+            const cell = document.createElement("td");
+            cell.textContent = valueFor(location);
+            row.appendChild(cell);
+          });
+          comparisonBody.appendChild(row);
+        });
+      });
+
+      const shorelineStatus = document.getElementById("shorelineStatus");
+      shorelineStatus.textContent = shoreline.available
+        ? "Historical shoreline records are available."
+        : `${shoreline.message || "No historical shoreline dataset is available."} No shoreline measurements or trend are inferred.`;
+
+      const trendMessage = document.getElementById("trendMessage");
+      const predictionHistory = Array.isArray(predictions) ? predictions.slice().reverse() : [];
+      if (predictionHistory.length < 2) {
+        trendMessage.textContent = "Historical trend will appear as predictions accumulate.";
+      } else {
+        trendMessage.textContent = "Stored model classifications over time (project index: High=100, Medium=50, Low=0).";
+        const canvas = document.getElementById("riskTrendChart");
+        canvas.classList.remove("d-none");
+        const indexFor = value => {
+          const risk = normalizeRiskLevel(value);
+          return risk === "High Risk" ? 100 : risk === "Medium Risk" ? 50 : risk === "Low Risk" ? 0 : null;
+        };
+        new Chart(canvas, {
+          type: "line",
+          data: {
+            labels: predictionHistory.map(item => item.timestamp),
+            datasets: [{
+              label: "Stored risk class index",
+              data: predictionHistory.map(item => indexFor(item.predicted_risk)),
+              borderColor: "#087e9b",
+              backgroundColor: "rgba(8, 126, 155, 0.12)",
+              tension: 0.25,
+              pointRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: { min: 0, max: 100, ticks: { stepSize: 50, callback: value => ({0:"Low",50:"Medium",100:"High"}[value] || "") } }
+            },
+            plugins: { tooltip: { callbacks: { afterLabel: context => predictionHistory[context.dataIndex]?.location_name || "" } } }
+          }
+        });
       }
 
     } catch (error) {

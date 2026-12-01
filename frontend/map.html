@@ -411,6 +411,38 @@
 
       </div>
 
+      <div class="gis-card mb-3 map-layer-panel">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+          <div>
+            <h6 class="fw-bold mb-1">Map layers</h6>
+            <p class="text-muted small mb-0">Toggle available project layers. Environmental GIS overlays are unavailable because no spatial layers are included.</p>
+          </div>
+          <div class="map-layer-groups">
+            <label class="form-label small fw-semibold mb-1" for="baseMapSelect">Base map</label>
+            <select id="baseMapSelect" class="form-select form-select-sm">
+              <option value="light">Light basemap</option>
+              <option value="street">OpenStreetMap street map</option>
+            </select>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-3">
+          <fieldset class="map-layer-group">
+            <legend>Risk locations</legend>
+            <label><input type="checkbox" id="showHighRisk" checked> High risk</label>
+            <label><input type="checkbox" id="showMediumRisk" checked> Medium risk</label>
+            <label><input type="checkbox" id="showLowRisk" checked> Low risk</label>
+          </fieldset>
+          <fieldset class="map-layer-group unavailable-layers">
+            <legend>Environmental overlays</legend>
+            <label><input type="checkbox" disabled> Shoreline — unavailable</label>
+            <label><input type="checkbox" disabled> Erosion — unavailable</label>
+            <label><input type="checkbox" disabled> Flood risk — unavailable</label>
+            <label><input type="checkbox" disabled> Elevation — unavailable</label>
+            <label><input type="checkbox" disabled> Population density — unavailable</label>
+          </fieldset>
+        </div>
+      </div>
+
     </div>
 
   </div>
@@ -691,6 +723,15 @@ function renderLocationsOnMap(locations) {
         lng,
         intensity
       ]);
+
+      const visibilityControl = {
+        "High Risk": "showHighRisk",
+        "Medium Risk": "showMediumRisk",
+        "Low Risk": "showLowRisk"
+      }[risk];
+      if (visibilityControl && !document.getElementById(visibilityControl).checked) {
+        return;
+      }
 
 
 
@@ -1086,18 +1127,18 @@ document.addEventListener(
          BASE TILE LAYER
       ============================================== */
 
-      L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        {
-
-          attribution:
-            "&copy; OpenStreetMap contributors &copy; CARTO",
-
-          maxZoom: 18
-
-        }
-      )
-      .addTo(map);
+      const baseLayers = {
+        light: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19
+        }),
+        street: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors",
+          maxZoom: 19
+        })
+      };
+      let activeBaseLayer = baseLayers.light;
+      activeBaseLayer.addTo(map);
 
 
 
@@ -1142,6 +1183,16 @@ document.addEventListener(
         allLocations
       );
 
+      document.getElementById("baseMapSelect").addEventListener("change", event => {
+        map.removeLayer(activeBaseLayer);
+        activeBaseLayer = baseLayers[event.target.value] || baseLayers.light;
+        activeBaseLayer.addTo(map).bringToBack();
+      });
+
+      ["showHighRisk", "showMediumRisk", "showLowRisk"].forEach(id => {
+        document.getElementById(id).addEventListener("change", applyLocationFilters);
+      });
+
 
 
       /* =================================================
@@ -1160,32 +1211,6 @@ document.addEventListener(
             const view = STATE_COORDS[state] || STATE_COORDS["All"];
             map.flyTo([view.lat, view.lng], view.zoom);
             applyLocationFilters();
-
-
-            const query = document
-              .getElementById("citySearch")
-              .value.trim().toLowerCase();
-            const filtered = allLocations.filter(location => {
-              const matchesState = state === "All" || location.state === state;
-              const searchable = `${location.name || ""} ${location.state || ""}`.toLowerCase();
-              return matchesState && searchable.includes(query);
-            });
-
-
-            renderLocationsOnMap(
-              filtered
-            );
-
-
-            if (
-              filtered.length > 0
-            ) {
-
-              showZoneDetails(
-                filtered[0]
-              );
-
-            }
 
           }
         );
