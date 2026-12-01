@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: coastal-risk-mapping
+    runtime: docker
+    plan: starter
+    healthCheckPath: /
+    disk:
+      name: coastal-risk-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_PATH
+        value: /data/coastal_risk.db
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: WEB_CONCURRENCY
+        value: "2"
